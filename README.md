@@ -13,7 +13,7 @@ Given a movie review it has never seen before, it predicts whether the sentiment
 - Dataset: IMDB 50k Movie Reviews (Kaggle)
 
 ## Concepts Used
-- Bayes Theorem 
+- Bayes Theorem (Probablity and Statistics)
 - Bag of Words / CountVectorizer — converting text to numbers
 - Train/test split — 80% training, 20% testing
 
