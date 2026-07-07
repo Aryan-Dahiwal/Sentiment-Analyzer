@@ -39,3 +39,29 @@ vectorizer = CountVectorizer(stop_words='english', max_features=10000)
 X_train_vec = vectorizer.fit_transform(X_train)  # learn vocab from training data + convert
 X_test_vec = vectorizer.transform(X_test)         # convert test data using same vocab
 print(f"Vocabulary size: {len(vectorizer.vocabulary_)}")
+
+print("\nConverting text to numbers...")
+vectorizer = CountVectorizer(stop_words='english', max_features=10000)
+X_train_vec = vectorizer.fit_transform(X_train)
+X_test_vec = vectorizer.transform(X_test)
+print(f"Vocabulary size: {len(vectorizer.vocabulary_)}")
+
+
+# Train the Naive Bayes model
+
+print("\nTraining model...")
+model = MultinomialNB()
+model.fit(X_train_vec, y_train)
+print("Model trained successfully.")
+
+
+# Evaluate the model
+
+print("\nEvaluating model...")
+predictions = model.predict(X_test_vec)
+
+accuracy = accuracy_score(y_test, predictions)
+print(f"Accuracy: {accuracy:.2%}")
+
+print("\nClassification Report:")
+print(classification_report(y_test, predictions))
