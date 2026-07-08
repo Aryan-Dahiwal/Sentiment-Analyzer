@@ -3,6 +3,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.metrics import accuracy_score, classification_report
+import joblib
 import re
 
 # load up the dataset — 50k movie reviews, each labeled positive or negative
@@ -40,12 +41,6 @@ X_train_vec = vectorizer.fit_transform(X_train)  # learn vocab from training dat
 X_test_vec = vectorizer.transform(X_test)         # convert test data using same vocab
 print(f"Vocabulary size: {len(vectorizer.vocabulary_)}")
 
-print("\nConverting text to numbers...")
-vectorizer = CountVectorizer(stop_words='english', max_features=10000)
-X_train_vec = vectorizer.fit_transform(X_train)
-X_test_vec = vectorizer.transform(X_test)
-print(f"Vocabulary size: {len(vectorizer.vocabulary_)}")
-
 
 # Train the Naive Bayes model
 
@@ -65,3 +60,42 @@ print(f"Accuracy: {accuracy:.2%}")
 
 print("\nClassification Report:")
 print(classification_report(y_test, predictions))
+
+
+# Save model + vectorizer so we don't have to retrain every time
+
+print("\nSaving model and vectorizer...")
+joblib.dump(model, "sentiment_model.pkl")
+joblib.dump(vectorizer, "vectorizer.pkl")
+print("Saved: sentiment_model.pkl, vectorizer.pkl")
+
+
+# Predict sentiment on a single piece of raw text
+
+def predict_sentiment(text):
+    cleaned = clean_text(text)
+    vec = vectorizer.transform([cleaned])
+    prediction = model.predict(vec)[0]
+    probs = model.predict_proba(vec)[0]
+    confidence = max(probs)
+    return prediction, confidence
+
+# quick manual test
+print("\nQuick test:")
+sample = "This movie was absolutely fantastic, I loved every minute of it."
+pred, conf = predict_sentiment(sample)
+print(f"  Review: {sample}")
+print(f"  Prediction: {pred} (confidence: {conf:.2%})")
+
+
+# Inspect misclassified reviews to understand failure patterns
+
+print("\nMisclassified examples (first 10):")
+X_test_reset = X_test.reset_index(drop=True)
+y_test_reset = y_test.reset_index(drop=True)
+wrong_mask = predictions != y_test_reset.values
+wrong_indices = [i for i, w in enumerate(wrong_mask) if w][:10]
+
+for i in wrong_indices:
+    print(f"\n  Actual: {y_test_reset[i]} | Predicted: {predictions[i]}")
+    print(f"  Review (first 150 chars): {X_test_reset[i][:150]}")
