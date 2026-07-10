@@ -61,6 +61,30 @@ print(f"Accuracy: {accuracy:.2%}")
 print("\nClassification Report:")
 print(classification_report(y_test, predictions))
 
+# Compare against a bigram model — does looking at word PAIRS (not just single words)
+# fix cases like "didnt disappoint" being misread as negative?
+
+print("\n--- Comparing unigram vs unigram+bigram model ---")
+print("\nConverting text to numbers (with bigrams)...")
+vectorizer_bigram = CountVectorizer(stop_words='english', max_features=30000, ngram_range=(1, 2))
+X_train_vec_bigram = vectorizer_bigram.fit_transform(X_train)
+X_test_vec_bigram = vectorizer_bigram.transform(X_test)
+print(f"Vocabulary size (with bigrams): {len(vectorizer_bigram.vocabulary_)}")
+
+print("\nTraining bigram model...")
+model_bigram = MultinomialNB()
+model_bigram.fit(X_train_vec_bigram, y_train)
+
+predictions_bigram = model_bigram.predict(X_test_vec_bigram)
+accuracy_bigram = accuracy_score(y_test, predictions_bigram)
+
+print(f"\nUnigram-only accuracy:      {accuracy:.2%}")
+print(f"Unigram+bigram accuracy:    {accuracy_bigram:.2%}")
+print(f"Difference:                 {(accuracy_bigram - accuracy)*100:+.2f} percentage points")
+
+print("\nClassification Report (unigram+bigram):")
+print(classification_report(y_test, predictions_bigram))
+
 
 # Save model + vectorizer so we don't have to retrain every time
 
